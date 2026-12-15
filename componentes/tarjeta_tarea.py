@@ -5,9 +5,28 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, Signal
 
 class TarjetaTarea(QWidget):
+    """
+    Componente visual para mostrar y gestionar una tarea.
+
+    Muestra un título, una descripción, un estado y un botón
+    para marcar la tarea como completada.
+
+    Señales:
+        tarea_completada(str): Se emite al completar la tarea
+        y envía su título.
+    """
+
     tarea_completada = Signal(str)
 
     def __init__(self, titulo, descripcion, estado="Pendiente"):
+        """
+        Inicializa una tarjeta con los datos de una tarea.
+
+        Args:
+            titulo (str): Título de la tarea.
+            descripcion (str): Descripción de la tarea.
+            estado (str): Estado inicial. Por defecto, "Pendiente".
+        """
         super().__init__()
 
         self.lbl_titulo = QLabel(titulo)
@@ -67,7 +86,7 @@ class TarjetaTarea(QWidget):
                                 color: #b45309;
                             }
                             QPushButton#botonCompletar {
-                                background-color: #006600;
+                                background-color: #7c3aed;
                                 color: white;
                                 padding: 8px;
                                 border: none;
@@ -75,7 +94,7 @@ class TarjetaTarea(QWidget):
                             }
 
                             QPushButton#botonCompletar:hover {
-                                background-color: #1d4ed8;
+                                background-color: #5b21b6;
                             }
 
                             QPushButton#botonCompletar:disabled {
@@ -85,12 +104,32 @@ class TarjetaTarea(QWidget):
                         """)
 
     def set_titulo(self, titulo):
+        """
+        Cambia el título de la tarea.
+
+        Args:
+            titulo (str): Nuevo título de la tarea.
+        """
         self.lbl_titulo.setText(titulo)
 
     def set_descripcion(self, descripcion):
+        """
+        Cambia la descripción de la tarea.
+
+        Args:
+            descripcion (str): Nueva descripción de la tarea.
+        """
         self.lbl_descripcion.setText(descripcion)
 
     def set_estado(self, estado):
+        """
+        Actualiza el estado de la tarea.
+
+        El botón se desactiva si el estado es "Completada".
+
+        Args:
+            estado (str): Nuevo estado de la tarea.
+        """
         self.lbl_estado.setText(estado)
 
         self.btn_completar.setEnabled(
@@ -98,9 +137,19 @@ class TarjetaTarea(QWidget):
         )
         
     def marcar_completada(self):
+        """
+        Marca la tarea como completada y emite la señal
+        tarea_completada con el título de la tarea.
+        """
         self.set_estado("Completada")
 
         self.tarea_completada.emit(self.lbl_titulo.text())
     
     def set_texto_boton(self, texto):
+        """
+        Modifica el texto del botón de la tarjeta.
+
+        Args:
+            texto (str): Nuevo texto del botón.
+        """
         self.btn_completar.setText(texto)
