@@ -1,9 +1,19 @@
 import sys
 from PySide6.QtWidgets import (
-    QApplication, QWidget, QVBoxLayout
+    QApplication, QWidget, QVBoxLayout, QScrollArea, QLabel
 )
+from PySide6.QtCore import Slot
 from tarjeta_tarea import TarjetaTarea
 
+contador = 0
+
+@Slot(str)
+def mostrar_tarea_completada(titulo):
+    lbl_mensaje.setText(f"Última tarea completada: {titulo}")
+    global contador
+    contador += 1
+    lbl_contador.setText(f"Tareas completadas: {contador}")
+    
 app = QApplication(sys.argv)
 
 ventana = QWidget()
@@ -61,14 +71,31 @@ tarea1.set_descripcion("Preparar cinco diapositivas.")
 tarea2.set_estado("En progreso")
 tarea3.set_texto_boton("Revisar tarea")
 
-layout.addWidget(tarea1)
-layout.addWidget(tarea2)
-layout.addWidget(tarea3)
-layout.addWidget(tarea4)
-layout.addWidget(tarea5)
-layout.addWidget(tarea6)
-layout.addWidget(tarea7)
-layout.addWidget(tarea8)
+contenedor = QWidget()
+layout_tarjetas = QVBoxLayout(contenedor)
+
+
+tarjetas = [tarea1, tarea2, tarea3, tarea4,
+            tarea5, tarea6, tarea7, tarea8]
+for tarjeta in tarjetas:
+    tarjeta.tarea_completada.connect(
+    mostrar_tarea_completada
+)
+    layout_tarjetas.addWidget(tarjeta)
+    layout_tarjetas.addStretch()
+
+
+scroll = QScrollArea()
+scroll.setWidget(contenedor)
+scroll.setWidgetResizable(True)
+
+layout.addWidget(scroll)
+
+lbl_contador = QLabel(f"Tareas compleadas: {contador}")
+layout.addWidget(lbl_contador)
+
+lbl_mensaje = QLabel("Todavía no se ha completado ninguna tarea")
+layout.addWidget(lbl_mensaje)
 
 ventana.resize(420, 350)
 ventana.show()

@@ -2,9 +2,11 @@ from PySide6.QtWidgets import (
     QWidget, QLabel, QPushButton,
     QVBoxLayout, QHBoxLayout
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 
 class TarjetaTarea(QWidget):
+    tarea_completada = Signal(str)
+
     def __init__(self, titulo, descripcion, estado="Pendiente"):
         super().__init__()
 
@@ -19,6 +21,9 @@ class TarjetaTarea(QWidget):
         layout_inferior.addWidget(self.lbl_estado)
         layout_inferior.addStretch()
         layout_inferior.addWidget(self.btn_completar)
+
+        self.btn_completar.clicked.connect(self.marcar_completada)
+        self.set_estado(estado)
 
         self.setObjectName("tarjetaTarea")
         
@@ -87,6 +92,15 @@ class TarjetaTarea(QWidget):
 
     def set_estado(self, estado):
         self.lbl_estado.setText(estado)
+
+        self.btn_completar.setEnabled(
+            estado != "Completada"
+        )
+        
+    def marcar_completada(self):
+        self.set_estado("Completada")
+
+        self.tarea_completada.emit(self.lbl_titulo.text())
     
     def set_texto_boton(self, texto):
         self.btn_completar.setText(texto)
