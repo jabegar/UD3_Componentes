@@ -19,6 +19,7 @@ def test_estado_por_defecto(qtbot):
     qtbot.addWidget(tarjeta)
 
     assert tarjeta.lbl_estado.text() == "Pendiente"
+    assert tarjeta.btn_iniciar.isEnabled()
     assert tarjeta.btn_completar.isEnabled()
 
 
@@ -32,6 +33,7 @@ def test_cambiar_estado(qtbot):
     tarjeta.set_estado("Completada")
 
     assert tarjeta.lbl_estado.text() == "Completada"
+    assert not tarjeta.btn_iniciar.isEnabled()
     assert not tarjeta.btn_completar.isEnabled()
 
 
@@ -73,4 +75,39 @@ def test_boton_desactivado(qtbot):
     qtbot.addWidget(tarjeta)
 
     assert tarjeta.lbl_estado.text() == "Completada"
+    assert not tarjeta.btn_iniciar.isEnabled()
+    assert not tarjeta.btn_completar.isEnabled()
+
+
+def test_iniciar_tarea(qtbot):
+    tarjeta = TarjetaTarea(
+        "Diseñar la base de datos",
+        "Crear el modelo entidad-relación"
+    )
+    qtbot.addWidget(tarjeta)
+
+    tarjeta.btn_iniciar.click()
+
+    assert tarjeta.lbl_estado.text() == "En progreso"
+    assert not tarjeta.btn_iniciar.isEnabled()
+    assert tarjeta.btn_completar.isEnabled()
+
+
+def test_completar_tarea_iniciada(qtbot):
+    tarjeta = TarjetaTarea(
+        "Diseñar la base de datos",
+        "Crear el modelo entidad-relación"
+    )
+    qtbot.addWidget(tarjeta)
+
+    tarjeta.btn_iniciar.click()
+
+    with qtbot.waitSignal(
+        tarjeta.tarea_completada,
+        timeout=1000
+    ):
+        tarjeta.btn_completar.click()
+
+    assert tarjeta.lbl_estado.text() == "Completada"
+    assert not tarjeta.btn_iniciar.isEnabled()
     assert not tarjeta.btn_completar.isEnabled()
